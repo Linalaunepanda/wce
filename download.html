@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PDF-Downloads</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 30px auto;
+        }
+
+        button {
+            padding: 12px 20px;
+            margin: 8px 0;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            background: #245b8f;
+            color: white;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #173e64;
+        }
+
+        /* Einzel-Downloads nebeneinander */
+        .downloads-row {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        .download-section {
+            margin-bottom: 25px;
+        }
+
+        .downloads-row .download-section {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        #status {
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header einbinden -->
+    <div id="header"></div>
+
+    <main>
+
+        <h1>PDF-Dateien herunterladen</h1>
+
+        <!-- Einzel-Downloads in einer Zeile -->
+        <div class="downloads-row">
+
+            <div class="download-section">
+                <h2>CV Andre Wellerdick</h2>
+
+                <a href="recoursses/downloads/WCE_Doc/CV_Andre_Wellerdick.pdf"
+                   download="CV_Andre_Wellerdick.pdf">
+                    <button type="button">
+                        CV_Andre_Wellerdick.pdf herunterladen
+                    </button>
+                </a>
+            </div>
+
+            <div class="download-section">
+                <h2>WCE Leistungsspektrum</h2>
+
+                <a href="recoursses/downloads/WCE_Doc/WCE_Leistungsspektrum.pdf"
+                   download="WCE_Leistungsspektrum.pdf">
+                    <button type="button">
+                        WCE_Leistungsspektrum.pdf herunterladen
+                    </button>
+                </a>
+            </div>
+
+        </div>
+
+         <div class="downloads-row">
+
+            <div class="download-section">
+                <h2>Projektliste ab 2016</h2>
+
+                <a href="recoursses/downloads/WCE_Doc/WCE_PL_achro_2016.pdf"
+                   download="WCE_PL_achro_2016.pdf">
+                    <button type="button">
+                        WCE_PL_achro_2016.pdf herunterladen
+                    </button>
+                </a>
+            </div>
+
+            <div class="download-section">
+                <h2>Projektliste ab 1990</h2>
+
+                <a href="recoursses/downloads/WCE_Doc/WCE_PL_alpha_1990.pdf"
+                   download="WCE_PL_alpha_1990.pdf">
+                    <button type="button">
+                        WCE_PL_alpha_1990.pdf herunterladen
+                    </button>
+                </a>
+            </div>
+
+        </div>
+
+         <div class="downloads-row">
+
+            <div class="download-section">
+                <h2>Zertifikate</h2>
+
+                <a href="recoursses/downloads/WCE_Doc/zertfikate.pdf"
+                   download="zertifikate.pdf">
+                    <button type="button">
+                        Zertifikate.pdf herunterladen
+                    </button>
+                </a>
+            </div>
+
+            <div class="download-section">
+                <h2>Danksagung betr. PMS</h2>
+
+                <a href="recoursses/downloads/WCE_Doc/Danksagung.pdf"
+                   download="Danksagung.pdf">
+                    <button type="button">
+                        Danksagung.pdf herunterladen
+                    </button>
+                </a>
+            </div>
+
+        </div>
+
+        <hr>
+
+        <!-- ZIP-Komplettdownload -->
+        <div class="download-section">
+            <h2>Komplettpaket</h2>
+
+            <button type="button" onclick="downloadAllZip()">
+                Alle Dateien als ZIP herunterladen
+            </button>
+        </div>
+
+        <p id="status"></p>
+
+    </main>
+
+    <script>
+
+        // Header laden
+        fetch("header.html")
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Header konnte nicht geladen werden.");
+                }
+                return response.text();
+            })
+            .then(data => {
+                document.getElementById("header").innerHTML = data;
+            })
+            .catch(error => {
+                console.error(error);
+            });
+
+
+        // Alle PDF-Dateien als ZIP herunterladen
+        async function downloadAllZip() {
+
+            const status = document.getElementById("status");
+
+            status.textContent = "ZIP-Datei wird erstellt...";
+
+            try {
+
+                const zip = new JSZip();
+
+                const files = [
+                    "Datei1.pdf",
+                    "Datei2.pdf"
+                ];
+
+                for (const file of files) {
+
+                    const response = await fetch(
+                        "recoursses/downloads/WCE_Doc/" + file
+                    );
+
+                    if (!response.ok) {
+                        throw new Error("Fehler beim Laden: " + file);
+                    }
+
+                    const blob = await response.blob();
+
+                    zip.file(file, blob);
+                }
+
+                const content = await zip.generateAsync({
+                    type: "blob"
+                });
+
+                const url = URL.createObjectURL(content);
+
+                const link = document.createElement("a");
+
+                link.href = url;
+                link.download = "WCE_Dokumente.zip";
+
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+                status.textContent =
+                    "ZIP-Datei wurde erfolgreich erstellt!";
+
+            } catch (error) {
+
+                status.textContent =
+                    "Fehler: " + error.message;
+
+                console.error(error);
+            }
+        }
+
+    </script>
+
+</body>
+</html>
