@@ -4,22 +4,36 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>PDF-Downloads</title>
+    <title>PDF-Downloads – Wellerdick Consulting & Engineering</title>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <link rel="icon" type="image/png" href="/w-c-e.com/favicon-96x96.png" sizes="96x96" />
+    <link rel="stylesheet" type="text/css" href="./resources/css/preflight.css" />
+    <link rel="stylesheet" type="text/css" href="./resources/css/style.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,200;0,400;0,600;1,200;1,400;1,600&display=swap" rel="stylesheet" />
 
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
+       /* Fester Header */
+        .fixed-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: white;
         }
 
+        /* Downloadbereich unterhalb des Headers */
         main {
+            position: relative;
             max-width: 900px;
-            margin: 30px auto;
+            margin: 0 auto;
+            padding: 220px 20px 30px 20px;
         }
 
+        /* Download-Buttons */
         button {
             padding: 12px 20px;
             margin: 8px 0;
@@ -35,7 +49,7 @@
             background: #173e64;
         }
 
-        /* Einzel-Downloads nebeneinander */
+        /* Downloads nebeneinander */
         .downloads-row {
             display: flex;
             gap: 30px;
@@ -52,22 +66,70 @@
             min-width: 200px;
         }
 
-        #status {
-            margin-top: 15px;
+        /* Mobile Darstellung */
+        @media (max-width: 600px) {
+            main {
+                padding-top: 240px;
+            }
+
+            .downloads-row {
+                flex-direction: column;
+                gap: 10px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <!-- Header einbinden -->
-    <div id="header"></div>
+    <div class="fixed-header">
+        <div class="container">
+            <div class="page-navigation">
+                <div class="topbar">
+
+                    <!-- Über WCE -->
+                    <div class="dropdown">
+                        <a href="index.html">Über WCE</a>
+                        <div class="dropdown-content">
+                            <a href="cv-a-wellerdick.html">CV A. Wellerdick</a>
+                            <a href="wce-philosophie.html">WCE Philosophie</a>
+                            <a href="projektmanagement-theorie.html">Projektmanagement Theorie</a>
+                            <a href="wce-taetigkeiten.html">WCE Tätigkeiten</a>
+                        </div>
+                    </div>
+
+                    <a href="leistungsspektrum.html">Leistungsspektrum</a>
+
+                    <!-- Referenzen/Downloads -->
+                    <div class="dropdown">
+                        <a href="referenzen.html">Referenzen/Downloads</a>
+                        <div class="dropdown-content">
+                            <a href="referenzen-ab-2016.html">Referenzen ab 2016</a>
+                            <a href="referenzen-ab-1990.html">Referenzen ab 1990</a>
+                            <a href="zertifikate.html">Zertifikate</a>
+                            <a href="download.html">Downloads</a>
+                        </div>
+                    </div>
+
+                    <a href="hilfen.html">Hilfen</a>
+                    <a href="links.html">Links</a>
+                    <a href="impressum.html">Impressum/Kontakt</a>
+                    <a href="datenschutz.html">Datenschutz</a>
+
+                </div>
+            </div>
+
+            <div class="banner">
+                <header class="banner-gradient" role="banner"></header>
+                <h1>Wellerdick Consulting & Engineering UG</h1>
+            </div>
+        </div>
+    </div>
 
     <main>
 
         <h1>PDF-Dateien herunterladen</h1>
 
-        <!-- Einzel-Downloads in einer Zeile -->
         <div class="downloads-row">
 
             <div class="download-section">
@@ -94,7 +156,7 @@
 
         </div>
 
-         <div class="downloads-row">
+        <div class="downloads-row">
 
             <div class="download-section">
                 <h2>Projektliste ab 2016</h2>
@@ -120,7 +182,7 @@
 
         </div>
 
-         <div class="downloads-row">
+        <div class="downloads-row">
 
             <div class="download-section">
                 <h2>Zertifikate</h2>
@@ -148,98 +210,7 @@
 
         <hr>
 
-        <!-- ZIP-Komplettdownload -->
-        <div class="download-section">
-            <h2>Komplettpaket</h2>
-
-            <button type="button" onclick="downloadAllZip()">
-                Alle Dateien als ZIP herunterladen
-            </button>
-        </div>
-
-        <p id="status"></p>
-
     </main>
-
-    <script>
-
-        // Header laden
-        fetch("header.html")
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error("Header konnte nicht geladen werden.");
-                }
-                return response.text();
-            })
-            .then(data => {
-                document.getElementById("header").innerHTML = data;
-            })
-            .catch(error => {
-                console.error(error);
-            });
-
-
-        // Alle PDF-Dateien als ZIP herunterladen
-        async function downloadAllZip() {
-
-            const status = document.getElementById("status");
-
-            status.textContent = "ZIP-Datei wird erstellt...";
-
-            try {
-
-                const zip = new JSZip();
-
-                const files = [
-                    "Datei1.pdf",
-                    "Datei2.pdf"
-                ];
-
-                for (const file of files) {
-
-                    const response = await fetch(
-                        "recoursses/downloads/WCE_Doc/" + file
-                    );
-
-                    if (!response.ok) {
-                        throw new Error("Fehler beim Laden: " + file);
-                    }
-
-                    const blob = await response.blob();
-
-                    zip.file(file, blob);
-                }
-
-                const content = await zip.generateAsync({
-                    type: "blob"
-                });
-
-                const url = URL.createObjectURL(content);
-
-                const link = document.createElement("a");
-
-                link.href = url;
-                link.download = "WCE_Dokumente.zip";
-
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-                status.textContent =
-                    "ZIP-Datei wurde erfolgreich erstellt!";
-
-            } catch (error) {
-
-                status.textContent =
-                    "Fehler: " + error.message;
-
-                console.error(error);
-            }
-        }
-
-    </script>
 
 </body>
 </html>
