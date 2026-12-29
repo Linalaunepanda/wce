@@ -216,3 +216,15 @@ a {
 hidden {
   display: none;
 }
+
+.download-title {
+    display: block;
+    visibility: visible;
+    position: relative;
+    z-index: 1;
+    color: #245b8f;
+    font-size: 26px;
+    font-weight: 600;
+    margin-bottom: 30px;
+    text-align: left;
+}
